@@ -3,7 +3,6 @@ package com.skillstorm.retirementplanner.services;
 import com.skillstorm.retirementplanner.dtos.ContributionRequest;
 import com.skillstorm.retirementplanner.repositories.FundingSourceRepository;
 import com.skillstorm.retirementplanner.repositories.GoalRepository;
-import com.skillstorm.retirementplanner.repositories.UserRepository;
 
 import java.time.LocalDate;
 import java.util.Optional;
@@ -20,7 +19,6 @@ import com.skillstorm.retirementplanner.mappers.ContributionMapper;
 import com.skillstorm.retirementplanner.models.Contribution;
 import com.skillstorm.retirementplanner.models.FundingSource;
 import com.skillstorm.retirementplanner.models.Goal;
-import com.skillstorm.retirementplanner.models.User;
 import com.skillstorm.retirementplanner.repositories.ContributionRepository;
 
 @Service
@@ -29,16 +27,14 @@ public class ContributionService {
     private final FundingSourceRepository fundingRepo;
     private final GoalRepository goalRepo;
     private final ContributionRepository repo;
-    private final UserRepository userRepo;
     private final ContributionMapper contributionMapper;
     private static final int PAGE_SIZE = 10;
 
     public ContributionService(FundingSourceRepository fundingRepo, GoalRepository goalRepo,
-            ContributionRepository repo, UserRepository userRepo, ContributionMapper contributionMapper) {
+            ContributionRepository repo, ContributionMapper contributionMapper) {
         this.fundingRepo = fundingRepo;
         this.goalRepo = goalRepo;
         this.repo = repo;
-        this.userRepo = userRepo;
         this.contributionMapper = contributionMapper;
     }
 
@@ -91,11 +87,6 @@ public class ContributionService {
      */
     public ResponseEntity<ContributionResponse> createOne(ContributionRequest dto, Long userId, Long sourceId, Long goalId) {
 
-        Optional<User> userObj = this.userRepo.findById(userId);
-        if(userObj.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
         Optional<Goal> goalObj = this.goalRepo.findByIdAndUserId(goalId, userId);
         if(goalObj.isEmpty()) {
             return ResponseEntity.notFound().build();
@@ -107,7 +98,7 @@ public class ContributionService {
         }
 
         Contribution contribution = this.repo.save(new Contribution(null, dto.amount(), dto.date(), dto.category(), dto.notes(),
-                                                userObj.get(), goalObj.get(), sourceObj.get()));
+                                                userId, goalObj.get(), sourceObj.get()));
         
         return ResponseEntity.status(201).body(this.contributionMapper.toDto(contribution));
     }

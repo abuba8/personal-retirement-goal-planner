@@ -2,12 +2,9 @@ package com.skillstorm.retirementplanner.models;
 import java.math.BigDecimal;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -40,9 +37,8 @@ public class Goal {
     private Long id;
 
     // Many goals belong to a user, lazy load so we don't load user on every goal
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    @Column(name = "user_id", nullable = false)
+    private Long userId;
 
     @NotBlank(message = "Goal name is required") @Size(max=150)
     @Column(name = "name", nullable=false, length = 150)
@@ -66,9 +62,9 @@ public class Goal {
     }
 
     // parameterized constructor
-    public Goal(Long id, User user, String name, Integer targetRetirementAge, BigDecimal targetAmount, String notes) {
+    public Goal(Long id, Long userId, String name, Integer targetRetirementAge, BigDecimal targetAmount, String notes) {
         this.id = id;
-        this.user = user;
+        this.userId = userId;
         this.name = name;
         this.targetRetirementAge = targetRetirementAge;
         this.targetAmount = targetAmount;
@@ -84,12 +80,12 @@ public class Goal {
         this.id = id;
     }
 
-    public User getUser() {
-        return user;
+    public Long getUserId() {
+        return userId;
     }
 
-    public void setUser(User user) {
-        this.user = user;
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
 
     public String getName() {

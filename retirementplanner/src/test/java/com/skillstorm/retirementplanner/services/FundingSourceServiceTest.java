@@ -35,12 +35,10 @@ import com.skillstorm.retirementplanner.mappers.FundingSourceMapper;
 import com.skillstorm.retirementplanner.models.Contribution;
 import com.skillstorm.retirementplanner.models.FundingSource;
 import com.skillstorm.retirementplanner.models.Goal;
-import com.skillstorm.retirementplanner.models.User;
 import com.skillstorm.retirementplanner.models.enums.ContributionCategory;
 import com.skillstorm.retirementplanner.models.enums.SourceType;
 import com.skillstorm.retirementplanner.repositories.ContributionRepository;
 import com.skillstorm.retirementplanner.repositories.FundingSourceRepository;
-import com.skillstorm.retirementplanner.repositories.UserRepository;
 
 @ExtendWith(MockitoExtension.class)
 public class FundingSourceServiceTest {
@@ -50,9 +48,6 @@ public class FundingSourceServiceTest {
 
     @Mock
     private ContributionRepository contributionRepo;
-
-    @Mock
-    private UserRepository userRepo;
 
     @Mock
     private FundingSourceMapper sourceMapper;
@@ -75,9 +70,9 @@ public class FundingSourceServiceTest {
     @BeforeEach
     void dataInit() {
         testSource = new FundingSource(1L, "Work 401k", "Fidelity",  "Primary employer retirement account.",
-                                        new User(), SourceType.ROTH_IRA);
+                                        1L, SourceType.ROTH_IRA);
         testContribution = new Contribution(1L, new BigDecimal("500.00"), LocalDate.now().plusDays(1), ContributionCategory.EMPLOYEE_SALARY_DEFERRAL, "January paycheck contribution.", 
-                            new User(), new Goal(), new FundingSource());
+                            1L, new Goal(), new FundingSource());
         
         testResponse = this.sourceMapper.toDto(testSource);
         testPage = PageRequest.of(0, 10, Sort.by("id"));
@@ -170,8 +165,6 @@ public class FundingSourceServiceTest {
         @Test
         @DisplayName("createOneWithParams")
         void returnsNewSourceWithSourceDto() {
-            when(userRepo.findById(1L)).thenReturn(Optional.of(new User()));
-
             when(fundingRepo.save(any(FundingSource.class)))
             .thenReturn(testSource);
 
@@ -180,22 +173,7 @@ public class FundingSourceServiceTest {
             assertEquals(HttpStatus.CREATED, results.getStatusCode());
             assertEquals(testResponse, results.getBody());
 
-            verify(userRepo).findById(1L);
             verify(fundingRepo).save(any(FundingSource.class));
-        }
-
-        @Test
-        @DisplayName("createOneWithWrongUser")
-        void returnsNotFoundIfUserWrong() {
-            when(userRepo.findById(2L)).thenReturn(Optional.empty());
-
-            ResponseEntity<FundingSourceResponse> results = fundingService.createOne(2L, testDto);
-
-            assertEquals(HttpStatus.NOT_FOUND, results.getStatusCode());
-            assertNull(results.getBody());
-
-            verify(userRepo).findById(2L);
-            verify(fundingRepo, never()).save(any(FundingSource.class));
         }
     }
 

@@ -1,5 +1,5 @@
 package com.skillstorm.retirementplanner.security;
- 
+
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -8,28 +8,18 @@ import org.springframework.stereotype.Component;
 public class SecurityUtils {
     /**
      * SecurityUtils Class:
-     * Helper function for the rest of the app, that uses to find the current logged-in user.
-     * The JwtAuthenticationFilter puts a CustomUserDetails in the SecurityContext,
-     * so this now returns the REAL user id
-     * 
+     * Helper for the rest of the app to find the current logged-in user's id.
+     * JwtAuthenticationFilter puts the JWT's userId claim directly in as the
+     * principal (no local User entity to wrap - that lives in retirementUser now).
+     *
      * Methods:
      * - getCurrentUserId(): the id of the authenticated user
-     */
-
-    /**
-     * Reads the current user's id from the security context.
-     *
-     * returns:
-     * - Long: the authenticated user id
-     * 
-     * throws:
-     * - IllegalStateException: if no authenticated user is on the request
      */
     public Long getCurrentUserId() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        if (authentication != null && authentication.getPrincipal() instanceof CustomUserDetails userDetails) {
-            return userDetails.getId();
+        if (authentication != null && authentication.getPrincipal() instanceof Long userId) {
+            return userId;
         }
 
         // No authenticated user on the request.

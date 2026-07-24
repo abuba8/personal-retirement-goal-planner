@@ -33,10 +33,8 @@ import com.skillstorm.retirementplanner.dtos.GoalResponse;
 import com.skillstorm.retirementplanner.mappers.GoalMapper;
 import com.skillstorm.retirementplanner.models.Contribution;
 import com.skillstorm.retirementplanner.models.Goal;
-import com.skillstorm.retirementplanner.models.User;
 import com.skillstorm.retirementplanner.repositories.ContributionRepository;
 import com.skillstorm.retirementplanner.repositories.GoalRepository;
-import com.skillstorm.retirementplanner.repositories.UserRepository;
 
 /**
  * ExtendWith - JUnit annotation telling the class it needs the Mockito extension,
@@ -52,7 +50,6 @@ public class GoalServiceTest {
      * Tests:
      * createGoal():
      * - returnsCreatedWhenUserExists: 201 + saves
-     * - returnsNotFoundWhenUserMissing: 404 + never saves
      *
      * getAllGoalsPaged():
      * - returnsPageOfGoals: 200 + page of goals
@@ -76,9 +73,6 @@ public class GoalServiceTest {
     private GoalRepository goalRepository;
 
     @Mock
-    private UserRepository userRepository;
-
-    @Mock
     private ContributionRepository contributionRepository;
 
     @Mock
@@ -89,7 +83,6 @@ public class GoalServiceTest {
     private GoalService goalService;
 
     // Shared test fixtures, rebuilt fresh before every test.
-    private User testUser;
     private Goal testGoal;
     private GoalRequest testRequest;
     private GoalResponse testResponse;
@@ -97,8 +90,7 @@ public class GoalServiceTest {
     // rebuilds the shared fixtures before each test so tests stay independent. 
     @BeforeEach
     void dataInit() {
-        testUser = new User(1L, "molise", "m.olise@example.com", "hash");
-        testGoal = new Goal(1L, testUser, "Early Retirement", 60,
+        testGoal = new Goal(1L, 1L, "Early Retirement", 60,
                 new BigDecimal("1000000.00"), "Main goal.");
         // What the client sends in (no id):
         testRequest = new GoalRequest("Early Retirement", 60,
@@ -124,7 +116,6 @@ public class GoalServiceTest {
         @DisplayName("returns 201 CREATED with the goal when the user exists")
         void returnsCreatedWhenUserExists() {
             // user must exist for a goal to be created
-            when(userRepository.findById(1L)).thenReturn(Optional.of(testUser));
             when(goalRepository.save(any(Goal.class))).thenReturn(testGoal);
             when(goalMapper.toDto(testGoal)).thenReturn(testResponse);
 
@@ -134,20 +125,6 @@ public class GoalServiceTest {
             assertEquals(testResponse, results.getBody());
 
             verify(goalRepository).save(any(Goal.class));
-        }
-
-        // no user then nothing is saved
-        @Test
-        @DisplayName("returns 404 NOT FOUND and never saves when the user is missing")
-        void returnsNotFoundWhenUserMissing() {
-            when(userRepository.findById(99L)).thenReturn(Optional.empty());
-
-            ResponseEntity<GoalResponse> results = goalService.createGoal(99L, testRequest);
-
-            assertEquals(HttpStatus.NOT_FOUND, results.getStatusCode());
-            assertNull(results.getBody());
-
-            verify(goalRepository, never()).save(any(Goal.class));
         }
     }
 

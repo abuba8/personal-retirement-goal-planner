@@ -53,9 +53,8 @@ public class Contribution {
     @Column
     private String notes;
 
-    @ManyToOne(fetch=FetchType.LAZY)
-    @JoinColumn(name = "user_id", referencedColumnName = "id", nullable=false)
-    private User user;
+    @Column(name = "user_id", nullable=false)
+    private Long userId;
 
     @ManyToOne(fetch=FetchType.LAZY)
     @JoinColumn(name = "goal_id", referencedColumnName = "id", nullable=false)
@@ -69,13 +68,13 @@ public class Contribution {
     }
 
     public Contribution(Long id, BigDecimal amount, LocalDate date, ContributionCategory category, String notes,
-            User user, Goal goal, FundingSource fundingSource) {
+            Long userId, Goal goal, FundingSource fundingSource) {
         this.id = id;
         this.amount = amount;
         this.date = date;
         this.category = category;
         this.notes = notes;
-        this.user = user;
+        this.userId = userId;
         this.goal = goal;
         this.fundingSource = fundingSource;
     }
@@ -110,11 +109,11 @@ public class Contribution {
     public void setNotes(String notes) {
         this.notes = notes;
     }
-    public User getUser() {
-        return user;
+    public Long getUserId() {
+        return userId;
     }
-    public void setUser(User user) {
-        this.user = user;
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
     public Goal getGoal() {
         return goal;

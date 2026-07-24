@@ -9,6 +9,10 @@ spring:
       server:
         webmvc:
           routes:
+            - id: retirement-user
+              uri: lb://retirementUser
+              predicates:
+                - Path=/auth/**,/users/**
             - id: retirement-planner
               uri: lb://retirement-planner
               predicates:

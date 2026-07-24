@@ -15,27 +15,23 @@ import com.skillstorm.retirementplanner.dtos.FundingSourceResponse;
 import com.skillstorm.retirementplanner.mappers.FundingSourceMapper;
 import com.skillstorm.retirementplanner.models.Contribution;
 import com.skillstorm.retirementplanner.models.FundingSource;
-import com.skillstorm.retirementplanner.models.User;
 import com.skillstorm.retirementplanner.repositories.ContributionRepository;
 import com.skillstorm.retirementplanner.repositories.FundingSourceRepository;
-import com.skillstorm.retirementplanner.repositories.UserRepository;
 
 @Service
 public class FundingSourceService {
 
     private final ContributionRepository contributionRepo;
     private final FundingSourceRepository repo;
-    private final UserRepository userRepo;
     private final FundingSourceMapper sourceMapper;
     private static final int PAGE_SIZE = 10;
 
     
 
     public FundingSourceService(ContributionRepository contributionRepo, FundingSourceRepository repo,
-            UserRepository userRepo, FundingSourceMapper sourceMapper) {
+            FundingSourceMapper sourceMapper) {
         this.contributionRepo = contributionRepo;
         this.repo = repo;
-        this.userRepo = userRepo;
         this.sourceMapper = sourceMapper;
     }
 
@@ -80,11 +76,7 @@ public class FundingSourceService {
      */
     public ResponseEntity<FundingSourceResponse> createOne(Long userId, FundingSourceRequest dto) {
 
-        Optional<User> userObj = this.userRepo.findById(userId);
-        if(userObj.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-        FundingSource source = this.repo.save(new FundingSource(null, dto.name(), dto.institution(), dto.notes(), userObj.get(), dto.type()));
+        FundingSource source = this.repo.save(new FundingSource(null, dto.name(), dto.institution(), dto.notes(), userId, dto.type()));
 
         return ResponseEntity.status(201).body(this.sourceMapper.toDto(source));
     }

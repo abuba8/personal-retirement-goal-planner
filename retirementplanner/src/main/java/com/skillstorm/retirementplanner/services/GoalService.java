@@ -16,10 +16,8 @@ import com.skillstorm.retirementplanner.dtos.GoalResponse;
 import com.skillstorm.retirementplanner.mappers.GoalMapper;
 import com.skillstorm.retirementplanner.models.Contribution;
 import com.skillstorm.retirementplanner.models.Goal;
-import com.skillstorm.retirementplanner.models.User;
 import com.skillstorm.retirementplanner.repositories.ContributionRepository;
 import com.skillstorm.retirementplanner.repositories.GoalRepository;
-import com.skillstorm.retirementplanner.repositories.UserRepository;
 
 @Service
 public class GoalService {
@@ -43,15 +41,13 @@ public class GoalService {
      * 
      */
     private final GoalRepository goalRepository;
-    private final UserRepository userRepository;
     private final ContributionRepository contributionRepository;
     private final GoalMapper goalMapper;
     private static final int PAGE_SIZE = 10;
 
     // parameterized constructor
-    public GoalService(GoalRepository goalRepository, UserRepository userRepository, GoalMapper goalMapper, ContributionRepository contributionRepository) {
+    public GoalService(GoalRepository goalRepository, GoalMapper goalMapper, ContributionRepository contributionRepository) {
         this.goalRepository = goalRepository;
-        this.userRepository = userRepository;
         this.contributionRepository = contributionRepository;
         this.goalMapper = goalMapper;
     }
@@ -70,11 +66,7 @@ public class GoalService {
      * - 201: if object is successfully created
      */
     public ResponseEntity<GoalResponse> createGoal(Long userId, GoalRequest goalDto){
-        Optional<User> userObj = this.userRepository.findById(userId);
-        if(userObj.isEmpty()){
-            return ResponseEntity.notFound().build();
-        }
-        Goal obj = new Goal(null, userObj.get(), goalDto.name(), goalDto.targetRetirementAge(), goalDto.targetAmount(), goalDto.notes());
+        Goal obj = new Goal(null, userId, goalDto.name(), goalDto.targetRetirementAge(), goalDto.targetAmount(), goalDto.notes());
         Goal saved = this.goalRepository.save(obj);
         return ResponseEntity.status(201).body(this.goalMapper.toDto(saved));    
     }

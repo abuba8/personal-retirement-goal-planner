@@ -36,12 +36,10 @@ import com.skillstorm.retirementplanner.mappers.ContributionMapper;
 import com.skillstorm.retirementplanner.models.Contribution;
 import com.skillstorm.retirementplanner.models.FundingSource;
 import com.skillstorm.retirementplanner.models.Goal;
-import com.skillstorm.retirementplanner.models.User;
 import com.skillstorm.retirementplanner.models.enums.ContributionCategory;
 import com.skillstorm.retirementplanner.repositories.ContributionRepository;
 import com.skillstorm.retirementplanner.repositories.FundingSourceRepository;
 import com.skillstorm.retirementplanner.repositories.GoalRepository;
-import com.skillstorm.retirementplanner.repositories.UserRepository;
 
 @ExtendWith(MockitoExtension.class)
 public class ContributionServiceTest {
@@ -54,9 +52,6 @@ public class ContributionServiceTest {
 
     @Mock
     private GoalRepository goalRepo;
-
-    @Mock
-    private UserRepository userRepo;
 
     @Mock
     private ContributionMapper contributionMapper;
@@ -76,9 +71,9 @@ public class ContributionServiceTest {
     @BeforeEach
     void dataInit() {
         testContribution = new Contribution(1L, new BigDecimal("500.00"), LocalDate.now().plusDays(1), ContributionCategory.EMPLOYEE_SALARY_DEFERRAL, "January paycheck contribution.",
-                            new User(), new Goal(), new FundingSource());
+                            1L, new Goal(), new FundingSource());
         testContributionPast = new Contribution(4L, new BigDecimal("500.00"), LocalDate.now().minusDays(1), ContributionCategory.EMPLOYEE_SALARY_DEFERRAL, "January paycheck contribution.", 
-                            new User(), new Goal(), new FundingSource());
+                            1L, new Goal(), new FundingSource());
 
         testResponse = this.contributionMapper.toDto(testContribution);
         testPage = PageRequest.of(0, 10, Sort.by("id"));
@@ -202,8 +197,6 @@ public class ContributionServiceTest {
         @Test
         @DisplayName("createOneWithCorrectSource")
         void returnsNewContributionWithSource() {
-            when(userRepo.findById(1L)).thenReturn(Optional.of(new User()));
-
             when(goalRepo.findByIdAndUserId(1L, 1L)).thenReturn(Optional.of(new Goal()));
 
             when(fundingRepo.findByIdAndUserId(1L, 1L)).thenReturn(Optional.of(new FundingSource()));
@@ -215,41 +208,21 @@ public class ContributionServiceTest {
             assertEquals(HttpStatus.CREATED, results.getStatusCode());
             assertEquals(testResponse, results.getBody());
 
-            verify(userRepo).findById(1L);
             verify(goalRepo).findByIdAndUserId(1L, 1L);
             verify(fundingRepo).findByIdAndUserId(1L, 1L);
             verify(repo).save(any(Contribution.class));
         }
 
         @Test
-        @DisplayName("createOneWithBadUser")
-        void returnsNoContributionIfBadUser() {
-            when(userRepo.findById(2L)).thenReturn(Optional.empty());
-
-            ResponseEntity<ContributionResponse> results = contributionService.createOne(testDto, 2L, 1L, 1L);
-
-            assertEquals(HttpStatus.NOT_FOUND, results.getStatusCode());
-            assertNull(results.getBody());
-
-            verify(userRepo).findById(2L);
-            verify(goalRepo, never()).findByIdAndUserId(anyLong(), anyLong());
-            verify(fundingRepo, never()).findByIdAndUserId(anyLong(), anyLong());
-            verify(repo, never()).save(any(Contribution.class));
-        }
-
-        @Test
         @DisplayName("createOneWithBadGoal")
         void returnsNoContributionIfBadGoal() {
-            when(userRepo.findById(1L)).thenReturn(Optional.of(new User()));
-
             when(goalRepo.findByIdAndUserId(2L, 1L)).thenReturn(Optional.empty());
 
-            ResponseEntity<ContributionResponse> results = contributionService.createOne(testDto, 1L, anyLong(), 2L);
+            ResponseEntity<ContributionResponse> results = contributionService.createOne(testDto, 1L, 1L, 2L);
 
             assertEquals(HttpStatus.NOT_FOUND, results.getStatusCode());
             assertNull(results.getBody());
 
-            verify(userRepo).findById(1L);
             verify(goalRepo).findByIdAndUserId(2L, 1L);
             verify(fundingRepo, never()).findByIdAndUserId(anyLong(), anyLong());
             verify(repo, never()).save(any(Contribution.class));
@@ -258,8 +231,6 @@ public class ContributionServiceTest {
         @Test
         @DisplayName("createOneWithBadSource")
         void returnsNoContributionIfBadSource() {
-            when(userRepo.findById(1L)).thenReturn(Optional.of(new User()));
-
             when(goalRepo.findByIdAndUserId(1L, 1L)).thenReturn(Optional.of(new Goal()));
 
             when(fundingRepo.findByIdAndUserId(2L, 1L)).thenReturn(Optional.empty());
@@ -269,7 +240,6 @@ public class ContributionServiceTest {
             assertEquals(HttpStatus.NOT_FOUND, results.getStatusCode());
             assertNull(results.getBody());
 
-            verify(userRepo).findById(1L);
             verify(goalRepo).findByIdAndUserId(1L, 1L);
             verify(fundingRepo).findByIdAndUserId(2L, 1L);
             verify(repo, never()).save(any(Contribution.class));

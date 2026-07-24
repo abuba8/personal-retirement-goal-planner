@@ -1,20 +1,10 @@
 DROP TABLE IF EXISTS contribution_record;
 DROP TABLE IF EXISTS funding_source;
 DROP TABLE IF EXISTS goal;
-DROP TABLE IF EXISTS app_user;
 
-CREATE TABLE app_user (
-    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    username VARCHAR(100) NOT NULL UNIQUE,
-    email VARCHAR(255) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    provider VARCHAR(20) NOT NULL DEFAULT 'LOCAL' CHECK (provider IN ('LOCAL', 'GOOGLE')),
-    role VARCHAR(20) NOT NULL DEFAULT 'USER' CHECK (role IN ('USER', 'ADMIN')),
-    enabled BOOLEAN NOT NULL DEFAULT FALSE,
-    verification_code VARCHAR(6),
-    verification_code_expires_at TIMESTAMP,
-    verification_attempts INT NOT NULL DEFAULT 0
-);
+-- app_user now lives in the retirementUser service's own database, so it is no
+-- longer created (or dropped) here. user_id columns below are plain BIGINT
+-- columns with no FK: cross-service references can't be enforced at the DB level.
 
 CREATE TABLE goal (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -22,13 +12,7 @@ CREATE TABLE goal (
     name VARCHAR(150) NOT NULL,
     target_retirement_age INT NOT NULL CHECK (target_retirement_age > 0),
     target_amount DECIMAL(15, 2) NOT NULL CHECK (target_amount > 0),
-    notes TEXT,
-
-    CONSTRAINT fk_goal_user
-        FOREIGN KEY (user_id)
-        REFERENCES app_user(id)
-        ON DELETE CASCADE
-        ON UPDATE CASCADE
+    notes TEXT
 );
 
 CREATE TABLE funding_source (
@@ -46,13 +30,7 @@ CREATE TABLE funding_source (
         )
     ),
     institution VARCHAR(150),
-    notes TEXT,
-
-    CONSTRAINT fk_funding_source_user
-        FOREIGN KEY (user_id)
-        REFERENCES app_user(id)
-        ON DELETE CASCADE
-        ON UPDATE CASCADE
+    notes TEXT
 );
 
 CREATE TABLE contribution_record (
@@ -71,12 +49,6 @@ CREATE TABLE contribution_record (
         )
     ),
     notes TEXT,
-
-    CONSTRAINT fk_contribution_user
-        FOREIGN KEY (user_id)
-        REFERENCES app_user(id)
-        ON DELETE CASCADE
-        ON UPDATE CASCADE,
 
     CONSTRAINT fk_contribution_goal
         FOREIGN KEY (goal_id)

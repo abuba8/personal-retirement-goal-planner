@@ -6,12 +6,9 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -44,9 +41,8 @@ public class FundingSource {
     @Column
     private String notes;
 
-    @ManyToOne(fetch=FetchType.LAZY)
-    @JoinColumn(name = "user_id", referencedColumnName = "id", nullable=false)
-    private User user;
+    @Column(name = "user_id", nullable=false)
+    private Long userId;
     
     @Enumerated(EnumType.STRING)
     @Column(name = "source_type", length=50)
@@ -56,12 +52,12 @@ public class FundingSource {
     public FundingSource() {
     }
 
-    public FundingSource(Long id, String name, String institution, String notes, User user, SourceType sourceType) {
+    public FundingSource(Long id, String name, String institution, String notes, Long userId, SourceType sourceType) {
         this.id = id;
         this.name = name;
         this.institution = institution;
         this.notes = notes;
-        this.user = user;
+        this.userId = userId;
         this.sourceType = sourceType;
     }
 
@@ -89,11 +85,11 @@ public class FundingSource {
     public void setNotes(String notes) {
         this.notes = notes;
     }
-    public User getUser() {
-        return user;
+    public Long getUserId() {
+        return userId;
     }
-    public void setUser(User user) {
-        this.user = user;
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
     public SourceType getSourceType() {
         return sourceType;
