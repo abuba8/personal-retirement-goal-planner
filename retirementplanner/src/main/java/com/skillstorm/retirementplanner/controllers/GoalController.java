@@ -1,11 +1,7 @@
 package com.skillstorm.retirementplanner.controllers;
 
-import java.util.List;
-
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,9 +21,6 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/goals")
-@CrossOrigin({"http://127.0.0.1:5500", "http://localhost:4200",
-"https://d2o5fqe44l9o0n.cloudfront.net", "https://d2oodvx207bj1j.cloudfront.net"
-})
 public class GoalController {
     /**
      * Controller Class:
