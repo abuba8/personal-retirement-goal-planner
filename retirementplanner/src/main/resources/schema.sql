@@ -1,6 +1,7 @@
 DROP TABLE IF EXISTS contribution_record;
 DROP TABLE IF EXISTS funding_source;
 DROP TABLE IF EXISTS goal;
+DROP TABLE IF EXISTS app_user;
 
 -- app_user now lives in the retirementUser service's own database, so it is no
 -- longer created (or dropped) here. user_id columns below are plain BIGINT
